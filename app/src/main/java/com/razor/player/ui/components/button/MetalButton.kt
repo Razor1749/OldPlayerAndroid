@@ -58,7 +58,7 @@ fun MetalButton(
         )
     }
 
-    val buttonAlpha = if (!enabled) {
+    val buttonAlpha = if (enabled) {
         ButtonAlpha.ENABLED
     } else {
         ButtonAlpha.DISABLED

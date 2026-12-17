@@ -5,23 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-
 import androidx.compose.ui.Modifier
-
-import com.razor.player.ui.components.button.MetalButton
-import com.razor.player.ui.components.button.MetalButtonLedState
-import com.razor.player.ui.components.button.MetalButtonVariant
+import com.razor.player.ui.components.controls.PlaybackControls
+import com.razor.player.ui.components.controls.SecondaryControls
 import com.razor.player.ui.theme.Spacing
 
 @Composable
@@ -29,15 +23,19 @@ fun PlayerScreen(
     modifier: Modifier = Modifier,
 ) {
 
-    var isLedEnabled by remember {
+    var isPlaying by remember{
+        mutableStateOf(true)
+    }
+    var isShuffleEnabled by remember{
+        mutableStateOf(false)
+    }
+    var isFavorite by remember{
+        mutableStateOf(false)
+    }
+    var isRepeatEnabled by remember{
         mutableStateOf(false)
     }
 
-    val ledState = if (isLedEnabled) {
-        MetalButtonLedState.ON
-    } else {
-        MetalButtonLedState.OFF
-    }
 
     Column(
         modifier = modifier
@@ -46,33 +44,25 @@ fun PlayerScreen(
             .padding(Spacing.Medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium)
     ) {
-        MetalButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            onClick = { isLedEnabled = !isLedEnabled },
-            variant = MetalButtonVariant.SILVER,
-            ledState = ledState
-        ) {
-            Text(
-                text = "SILVER",
+        SecondaryControls(
+            isShuffleEnabled = isShuffleEnabled,
+            onShuffleClick = {isShuffleEnabled = !isShuffleEnabled},
+            isFavorite = isFavorite,
+            onFavoriteClick = {isFavorite = !isFavorite},
+            isRepeatEnabled = isRepeatEnabled,
+            onRepeatClick = {isRepeatEnabled = !isRepeatEnabled},
+            modifier = Modifier.weight(1f)
 
-                )
-        }
-        MetalButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            onClick = { isLedEnabled = !isLedEnabled },
-            variant = MetalButtonVariant.DARK,
-            ledState = ledState
-        ) {
-            Text(
-                text = "DARK",
+        )
 
-                )
-
-        }
+        PlaybackControls(
+            isPlaying = isPlaying,
+            onPreviousClick = {},
+            onPlayPauseClick = {isPlaying = !isPlaying},
+            onNextClick = {},
+            modifier = Modifier.weight(1.5f)
+        )
     }
+
 
 }
