@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import com.razor.player.ui.components.controls.PlaybackControls
 import com.razor.player.ui.components.controls.SecondaryControls
 import com.razor.player.ui.components.progress.PlaybackProgressBar
+import com.razor.player.ui.components.track.TrackInfo
 import com.razor.player.ui.theme.Spacing
 
 @Composable
@@ -48,6 +49,11 @@ fun PlayerScreen(
             .padding(Spacing.Medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium)
     ) {
+        TrackInfo(
+            title = "The Man Who Sold The World (Live Acoustic Version)",
+            artist = "Nirvana"
+        )
+
         PlaybackProgressBar(
             positionMs = positionMs,
             durationMs = 100_000L,
