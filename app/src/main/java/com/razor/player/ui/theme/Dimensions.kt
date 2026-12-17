@@ -46,3 +46,9 @@ object ButtonAlpha{
     const val ENABLED = 1f
     const val DISABLED = 0.4f
 }
+
+object ProgressDimensions{
+    val Height = 4.dp
+    val CornerRadius = 2.dp
+    val TouchHeight = 48.dp
+}
