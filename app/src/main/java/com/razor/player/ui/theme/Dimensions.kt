@@ -29,3 +29,20 @@ object BorderWidth {
     val Medium = 1.dp
     val Thick = 2.dp
 }
+
+object ButtonDimensions{
+    val Depth = 4.dp
+    val PressedDepth = 1.dp
+}
+
+object LedDimensions{
+    val Width = 24.dp
+    val Height = 3.dp
+    val CornerRadius = 2.dp
+    val BottomPadding = 6.dp
+}
+
+object ButtonAlpha{
+    const val ENABLED = 1f
+    const val DISABLED = 0.4f
+}
