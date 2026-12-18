@@ -20,16 +20,17 @@ internal fun getMetalButtonStyle(
     return when (variant) {
         MetalButtonVariant.DARK -> MetalButtonStyle(
             backgroundBrush = Brush.horizontalGradient(
-                0.0f to colors.darkMetalShadow,
-                0.2f to colors.darkMetalStart,
-                0.5f to colors.darkMetalMiddle,
-                0.8f to colors.darkMetalEnd,
-                1f to colors.darkMetalShadow,
+                0f to colors.darkMetalStart,
+                0.15f to colors.darkMetalEnd,
+                0.45f to colors.darkMetalMiddle,
+                0.75f to colors.darkMetalEnd,
+                1f to colors.darkMetalStart
             ),
             borderBrush = Brush.verticalGradient(
-                0f to colors.darkMetalHighlight,
-                0.3f to colors.darkMetalMiddle,
-                0.7f to colors.darkMetalStart,
+                0f to colors.silverMedium,
+                0.08f to colors.darkMetalHighlight,
+                0.35f to colors.darkMetalMiddle,
+                0.8f to colors.darkMetalStart,
                 1f to colors.darkMetalShadow
             ),
             baseColor = colors.darkMetalShadow,
@@ -38,18 +39,19 @@ internal fun getMetalButtonStyle(
 
         MetalButtonVariant.SILVER -> MetalButtonStyle(
             backgroundBrush = Brush.horizontalGradient(
-                0.0f to colors.silverShadow,
-                0.15f to colors.silverLight,
-                0.35f to colors.silverMedium,
-                0.5f to colors.silverHighlight,
-                0.75f to colors.silverMedium,
-                0.90f to colors.silverLight,
-                1f to colors.silverShadow,
+                0f to colors.silverDark,
+                0.08f to colors.silverMedium,
+                0.22f to colors.silverLight,
+                0.48f to colors.silverMedium,
+                0.72f to colors.silverLight,
+                0.92f to colors.silverMedium,
+                1f to colors.silverDark
             ),
             borderBrush = Brush.verticalGradient(
                 0f to colors.silverHighlight,
-                0.3f to colors.silverLight,
-                0.7f to colors.silverDark,
+                0.12f to colors.silverLight,
+                0.5f to colors.silverMedium,
+                0.85f to colors.silverDark,
                 1f to colors.silverShadow
             ),
             baseColor = colors.silverShadow,

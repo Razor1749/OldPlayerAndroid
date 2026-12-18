@@ -1,5 +1,6 @@
 package com.razor.player.ui.components.controls
 
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,6 +13,11 @@ import com.razor.player.ui.components.button.MetalButton
 import com.razor.player.ui.components.button.MetalButtonLedState
 import com.razor.player.ui.components.button.MetalButtonVariant
 import com.razor.player.ui.theme.Spacing
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import com.razor.player.R
+import com.razor.player.ui.theme.IconSize
 
 
 @Composable
@@ -35,7 +41,11 @@ fun SecondaryControls(
             variant = MetalButtonVariant.DARK,
             ledState = if(isShuffleEnabled){MetalButtonLedState.ON}else{MetalButtonLedState.OFF}
         ){
-            Text(text = "Shuffle")
+            Icon(
+                painter = painterResource(R.drawable.ic_shuffle),
+                contentDescription = "Shuffle",
+                modifier = Modifier.size(IconSize.Medium)
+            )
         }
         MetalButton(
             onClick = onFavoriteClick,
@@ -43,7 +53,11 @@ fun SecondaryControls(
             variant = MetalButtonVariant.DARK,
             ledState = if(isFavorite){MetalButtonLedState.ON}else{MetalButtonLedState.OFF}
         ){
-            Text(text = "Favorite")
+            Icon(
+                painter = painterResource(R.drawable.ic_favorite),
+                contentDescription = "Favorite",
+                modifier = Modifier.size(IconSize.Medium)
+            )
         }
         MetalButton(
             onClick = onRepeatClick,
@@ -51,7 +65,11 @@ fun SecondaryControls(
             variant = MetalButtonVariant.DARK,
             ledState = if(isRepeatEnabled){MetalButtonLedState.ON}else{MetalButtonLedState.OFF}
         ){
-            Text(text = "Repeat")
+            Icon(
+                painter = painterResource(R.drawable.ic_repeat),
+                contentDescription = "Repeat",
+                modifier = Modifier.size(IconSize.Medium)
+            )
         }
     }
 }

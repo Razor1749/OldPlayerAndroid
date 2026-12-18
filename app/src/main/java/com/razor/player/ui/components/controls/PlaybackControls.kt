@@ -12,6 +12,11 @@ import com.razor.player.ui.components.button.MetalButton
 import com.razor.player.ui.components.button.MetalButtonLedState
 import com.razor.player.ui.components.button.MetalButtonVariant
 import com.razor.player.ui.theme.Spacing
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import com.razor.player.R
+import com.razor.player.ui.theme.IconSize
 
 @Composable
 fun PlaybackControls(
@@ -22,9 +27,9 @@ fun PlaybackControls(
     modifier: Modifier = Modifier,
 ){
 
-    val play = when(isPlaying){
-        true -> "Play"
-        false -> "Pause"
+    val playButton = when(isPlaying){
+        true -> R.drawable.ic_pause
+        false -> R.drawable.ic_play_arrow
     }
 
     val ledState = when(isPlaying){
@@ -46,20 +51,24 @@ fun PlaybackControls(
                 .fillMaxHeight(),
             onClick = onPreviousClick,
         ) {
-            Text(
-                text = "PREV"
+            Icon(
+                painter = painterResource(R.drawable.ic_skip_previous),
+                contentDescription = "previous",
+                modifier = Modifier.size(IconSize.Large)
             )
         }
         MetalButton(
             variant = MetalButtonVariant.SILVER,
             modifier = Modifier
-                .weight(1.3f)
+                .weight(1.1f)
                 .fillMaxHeight(),
             onClick = onPlayPauseClick,
             ledState = ledState
         ) {
-            Text(
-                text = play
+            Icon(
+                painter = painterResource(playButton),
+                contentDescription = "Play/Pouse",
+                modifier = Modifier.size(IconSize.Large)
             )
         }
         MetalButton(
@@ -69,8 +78,10 @@ fun PlaybackControls(
                 .fillMaxHeight(),
             onClick = onNextClick,
         ) {
-            Text(
-                text = "NEXT"
+            Icon(
+                painter = painterResource(R.drawable.ic_skip_next),
+                contentDescription = "Next",
+                modifier = Modifier.size(IconSize.Large)
             )
         }
     }

@@ -31,7 +31,7 @@ object BorderWidth {
 }
 
 object ButtonDimensions{
-    val Depth = 4.dp
+    val Depth = 3.dp
     val PressedDepth = 1.dp
 }
 
@@ -51,4 +51,12 @@ object ProgressDimensions{
     val Height = 4.dp
     val CornerRadius = 2.dp
     val TouchHeight = 48.dp
+
+    val ThumbSize = 18.dp
+    val ThumbCornerRadius = 4.dp
+    val ThumbBorderWidth = 1.dp
+}
+
+object VisualizerDimensions{
+    val BarSpacing = 2.dp
 }

@@ -45,7 +45,7 @@ fun MetalButton(
 
     val haptic = LocalHapticFeedback.current
 
-    val shape = RoundedCornerShape(CornerRadius.Large)
+    val shape = RoundedCornerShape(CornerRadius.Medium)
 
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -100,6 +100,8 @@ fun MetalButton(
                 .padding(bottom = animatedDepth, top = topPadding)
                 .clip(shape)
                 .background(style.backgroundBrush)
+                .metalTexture(variant)
+                .metalLighting(variant)
                 .border(
                     width = BorderWidth.Thick,
                     brush = style.borderBrush,

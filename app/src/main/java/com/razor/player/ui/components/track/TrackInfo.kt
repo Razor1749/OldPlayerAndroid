@@ -11,24 +11,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import com.razor.player.ui.theme.Spacing
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun TrackInfo(
     title: String,
     artist: String,
+    audioFormat: String,
+    trackNumber: Int,
+    totalTracks: Int,
     modifier: Modifier = Modifier
-){
+) {
 
     Column(
         modifier = modifier
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.Start
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             modifier = Modifier.basicMarquee(
@@ -40,12 +44,35 @@ fun TrackInfo(
         )
         Text(
             text = artist,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
 
         )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            Text(
+                text = audioFormat,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+
+            )
+            Text(
+                text = "$trackNumber/$totalTracks",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+
+            )
+        }
+
+
     }
 
 }

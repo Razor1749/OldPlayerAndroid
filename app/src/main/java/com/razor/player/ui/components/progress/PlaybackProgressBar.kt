@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +20,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.razor.player.ui.theme.LocalPlayerColors
 import com.razor.player.ui.theme.ProgressDimensions
 import com.razor.player.ui.theme.Spacing
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun PlaybackProgressBar(
@@ -38,13 +40,20 @@ fun PlaybackProgressBar(
     }
 
 
-    Column(
+    Row(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.Small)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        Text(
+            text = formatTime(positionMs),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
+
+        )
+        BoxWithConstraints(
             modifier = Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .height(ProgressDimensions.TouchHeight)
                 .pointerInput(durationMs, onSeek) {
                     detectTapGestures { offset ->
@@ -66,8 +75,11 @@ fun PlaybackProgressBar(
                         onSeek(newPositionMs)
                     }
                 },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.CenterStart
         ) {
+            val availableWidth =
+                (maxWidth - ProgressDimensions.ThumbSize).coerceAtLeast(0.dp)
+            val thumbOffset = availableWidth * progress
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -84,24 +96,14 @@ fun PlaybackProgressBar(
 
                 }
             }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = formatTime(positionMs),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium
-
-            )
-            Text(
-                text = formatTime(durationMs),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium
+            ProgressThumb(
+                modifier = Modifier.offset(x = thumbOffset)
             )
         }
+        Text(
+            text = formatTime(durationMs),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
