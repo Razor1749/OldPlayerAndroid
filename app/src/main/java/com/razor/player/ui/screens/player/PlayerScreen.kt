@@ -1,13 +1,9 @@
 package com.razor.player.ui.screens.player
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,22 +12,40 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.razor.player.ui.components.controls.PlaybackControls
 import com.razor.player.ui.components.controls.SecondaryControls
 import com.razor.player.ui.components.controls.TopControls
 import com.razor.player.ui.components.progress.PlaybackProgressBar
-import com.razor.player.ui.components.track.AlbumArtwork
-import com.razor.player.ui.components.track.TrackInfo
 import com.razor.player.ui.components.track.TrackSection
-import com.razor.player.ui.components.visualizer.AudioVisualizer
 import com.razor.player.ui.theme.Spacing
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.razor.player.ui.permission.getAudioPermission
+import com.razor.player.ui.permission.hasAudioPermission
+import android.widget.Toast
 
 @Composable
 fun PlayerScreen(
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        val permissionAsText = when(isGranted){
+            true -> "Доступ к музыке предоставлен"
+            false -> "Доступ к музыке запрещен"
+        }
+        Toast.makeText(
+            context,
+            permissionAsText,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
 
     var isPlaying by remember {
         mutableStateOf(true)
@@ -76,7 +90,17 @@ fun PlayerScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.Small)
     ) {
         TopControls(
-            onLibraryClick = {},
+            onLibraryClick = {
+                if (hasAudioPermission(context)) {
+                    Toast.makeText(
+                        context,
+                        "Открытие библиотеки",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    permissionLauncher.launch(getAudioPermission())
+                }
+            },
             onMenuClick = {},
             onQueueClick = {},
             modifier = Modifier.weight(1f)
