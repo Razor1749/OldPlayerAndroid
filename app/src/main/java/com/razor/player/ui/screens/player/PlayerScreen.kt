@@ -25,30 +25,51 @@ import androidx.compose.ui.platform.LocalContext
 import com.razor.player.ui.permission.getAudioPermission
 import com.razor.player.ui.permission.hasAudioPermission
 import android.widget.Toast
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import com.razor.player.data.local.mediastore.MediaStoreAudio
+import com.razor.player.data.local.mediastore.MediaStoreAudioDataSource
+import com.razor.player.playback.AudioPlayer
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.DisposableEffect
+
 
 @Composable
 fun PlayerScreen(
     modifier: Modifier = Modifier,
 ) {
+
+
     val context = LocalContext.current
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        val permissionAsText = when(isGranted){
-            true -> "Доступ к музыке предоставлен"
-            false -> "Доступ к музыке запрещен"
-        }
-        Toast.makeText(
-            context,
-            permissionAsText,
-            Toast.LENGTH_SHORT
-        ).show()
+    val audioDataSource = remember(context) {
+        MediaStoreAudioDataSource(context.contentResolver)
     }
 
+    val audioPlayer = remember(context) {
+        AudioPlayer(context)
+    }
+
+    DisposableEffect(audioPlayer) {
+        onDispose {audioPlayer.release()}
+    }
+
+    val coroutineScope = rememberCoroutineScope()
+
+    var currentTrack by remember {
+        mutableStateOf<MediaStoreAudio?>(null)
+    }
+
+    var trackCount by remember {
+        mutableIntStateOf(0)
+    }
+
+    var isLoading by remember {
+        mutableStateOf(false)
+    }
 
     var isPlaying by remember {
-        mutableStateOf(true)
+        mutableStateOf(false)
     }
     var isShuffleEnabled by remember {
         mutableStateOf(false)
@@ -60,7 +81,58 @@ fun PlayerScreen(
         mutableStateOf(false)
     }
     var positionMs by remember {
-        mutableLongStateOf(35_000L)
+        mutableLongStateOf(0L)
+    }
+
+    fun loadAudioFiles() {
+        if (isLoading) return
+        isLoading = true
+        var text = ""
+        coroutineScope.launch {
+            try {
+                audioDataSource.getAudioFiles().let {
+                    trackCount = it.size
+                    currentTrack = it.firstOrNull()
+                }
+                currentTrack?.let { track ->
+                    audioPlayer.setTrack(track.uri)
+                    isPlaying = false
+                    positionMs = 0L
+                    text = "Найдено $trackCount треков"
+                } ?: run {
+                    audioPlayer.pause()
+                    positionMs = 0L
+                    isPlaying = false
+                    text = "Музыка не найдена"
+                }
+            } catch (e: SecurityException) {
+                text = "Нет доступа к музыкальным файлам"
+            } finally {
+                isLoading = false
+                Toast.makeText(
+                    context,
+                    text,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        when (isGranted) {
+            true -> loadAudioFiles()
+            false -> {
+                Toast.makeText(
+                    context,
+                    "Нет доступа к музыкальным файлам",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
     }
 
     val activeAmplitudes = listOf(
@@ -92,11 +164,7 @@ fun PlayerScreen(
         TopControls(
             onLibraryClick = {
                 if (hasAudioPermission(context)) {
-                    Toast.makeText(
-                        context,
-                        "Открытие библиотеки",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    loadAudioFiles()
                 } else {
                     permissionLauncher.launch(getAudioPermission())
                 }
@@ -107,18 +175,22 @@ fun PlayerScreen(
         )
 
         TrackSection(
-            title = "Night Drive",
-            artist = "LUMA",
-            audioFormat = "FLAC",
-            trackNumber = 12,
-            totalTracks = 145,
+            title = currentTrack?.title ?: "Выберите трек",
+            artist = currentTrack?.artist ?: "Неизвестный исполнитель",
+            audioFormat = currentTrack?.mimeType ?: "",
+            trackNumber = if (currentTrack != null) {
+                1
+            } else {
+                0
+            },
+            totalTracks = trackCount,
             amplitudes = amplitudes,
             modifier = Modifier.weight(3f)
         )
 
         PlaybackProgressBar(
             positionMs = positionMs,
-            durationMs = 100_000L,
+            durationMs = currentTrack?.durationMs ?: 0L,
             onSeek = { newPositionMs -> positionMs = newPositionMs },
         )
         SecondaryControls(
@@ -135,7 +207,25 @@ fun PlayerScreen(
         PlaybackControls(
             isPlaying = isPlaying,
             onPreviousClick = {},
-            onPlayPauseClick = { isPlaying = !isPlaying },
+            onPlayPauseClick = {
+                when{
+                    currentTrack == null -> {
+                        Toast.makeText(
+                            context,
+                            "сначала загрузите музыку",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    isPlaying -> {
+                        audioPlayer.pause()
+                        isPlaying = false
+                    }
+                    else -> {
+                        audioPlayer.play()
+                        isPlaying = true
+                    }
+                }
+            },
             onNextClick = {},
             modifier = Modifier.weight(1.5f)
         )
