@@ -13,6 +13,11 @@ import android.util.Log
 internal class AudioPlayer(context: Context) {
     private val player: ExoPlayer = ExoPlayer.Builder(context.applicationContext).build()
 
+    var onPlayingChanged: ((Boolean) -> Unit)? = null
+    var onTrackChanged: ((Int) -> Unit)? = null
+    var onPlaybackEnded: (() -> Unit)? = null
+    var onPlaybackError: ((String) -> Unit)? = null
+
     init {
         val audioAttributes = AudioAttributes.Builder().let {
             it.setUsage(C.USAGE_MEDIA)
@@ -27,7 +32,7 @@ internal class AudioPlayer(context: Context) {
 
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
-                val state = when(playbackState){
+                val state = when (playbackState) {
 
                     Player.STATE_IDLE -> "STATE_IDLE"
 
@@ -35,7 +40,10 @@ internal class AudioPlayer(context: Context) {
 
                     Player.STATE_READY -> "STATE_READY"
 
-                    Player.STATE_ENDED -> "STATE_ENDED"
+                    Player.STATE_ENDED -> {
+                        onPlaybackEnded?.invoke()
+                        "STATE_ENDED"
+                    }
 
                     else -> "STATE_UNKNOWN"
                 }
@@ -44,6 +52,17 @@ internal class AudioPlayer(context: Context) {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 Log.d("AudioPlayer", "fun onIsPlayingChange: $isPlaying")
+                onPlayingChanged?.invoke(isPlaying)
+            }
+
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int
+            ) {
+                mediaItem?.let {
+                    onTrackChanged?.invoke(player.currentMediaItemIndex)
+                }
+                Log.d("AudioPlayer", "mediaItem: $mediaItem")
             }
 
             override fun onEvents(
@@ -51,7 +70,10 @@ internal class AudioPlayer(context: Context) {
                 events: Player.Events
             ) {
                 Log.d("AudioPlayer", "playWhenReady: ${player.playWhenReady}")
-                Log.d("AudioPlayer", "playbackSuppressionReason: ${player.playbackSuppressionReason}")
+                Log.d(
+                    "AudioPlayer",
+                    "playbackSuppressionReason: ${player.playbackSuppressionReason}"
+                )
                 Log.d("AudioPlayer", "volume: ${player.volume}")
                 Log.d("AudioPlayer", "duration: ${player.duration}")
                 Log.d("AudioPlayer", "currentPosition: ${player.currentPosition}")
@@ -59,19 +81,84 @@ internal class AudioPlayer(context: Context) {
 
             override fun onPlayerError(error: PlaybackException) {
                 Log.d("AudioPlayer", error.errorCodeName)
+                onPlaybackError?.invoke(error.errorCodeName)
             }
         }
         )
     }
 
-    fun setTrack(uri: Uri): Unit {
-        val mediaItem = MediaItem.fromUri(uri)
+    fun setPlaylist(uris: List<Uri>): Unit {
+        val mediaItems = uris.map { uri ->
+            MediaItem.fromUri(uri)
+        }
         player.let {
             it.pause()
-            it.setMediaItem(mediaItem)
-            it.prepare()
+            it.setMediaItems(mediaItems)
+            if (mediaItems.isNotEmpty()) {
+                it.prepare()
+            }
         }
-        Log.d("AudioPlayer", "fun setTrack $uri")
+    }
+
+    fun next(): Unit {
+        if (player.hasNextMediaItem()) {
+            player.seekToNextMediaItem()
+        }
+    }
+
+    fun previous(): Unit {
+        when {
+            player.currentPosition > 3_000L -> {
+                player.seekTo(0L)
+                Log.d("AudioPlayer", "Перемотка трека до 0 секунд")
+            }
+
+            player.hasPreviousMediaItem() -> {
+                player.seekToPreviousMediaItem()
+                Log.d("AudioPlayer", "Предыдущий трек найден.")
+            }
+
+            else -> {
+                player.seekTo(0L)
+                Log.d("AudioPlayer", "Предыдущий трек не найден. Перемотка до 0 сек")
+            }
+        }
+    }
+
+    fun restartPlaylist(): Unit {
+        if (player.mediaItemCount > 0) {
+            player.seekTo(0, 0L)
+        } else {
+            player.seekTo(0L)
+        }
+        player.play()
+    }
+
+    fun seekTo(positionMs: Long): Unit {
+        if (player.duration > 0L) {
+            val position = positionMs.coerceIn(0L, player.duration)
+            player.seekTo(position)
+        }
+    }
+
+    fun getCurrentPosition(): Long {
+        if (player.currentPosition > 0L) {
+//            Log.d("AudioPlayer", "Возвращена текущая позиция ${player.currentPosition}")
+            return player.currentPosition
+        } else {
+//            Log.d("AudioPlayer", "Позиция не найдена")
+            return 0L
+        }
+    }
+
+    fun getDuration(): Long {
+        if (player.duration > 0L) {
+//            Log.d("AudioPlayer", "Возвращена текущая позиция ${player.duration}")
+            return player.duration
+        } else {
+//            Log.d("AudioPlayer", "Позиция не найдена")
+            return 0L
+        }
     }
 
     fun play() {

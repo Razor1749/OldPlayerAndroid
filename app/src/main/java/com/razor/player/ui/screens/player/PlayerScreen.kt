@@ -32,6 +32,10 @@ import com.razor.player.data.local.mediastore.MediaStoreAudioDataSource
 import com.razor.player.playback.AudioPlayer
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
@@ -50,19 +54,19 @@ fun PlayerScreen(
         AudioPlayer(context)
     }
 
-    DisposableEffect(audioPlayer) {
-        onDispose {audioPlayer.release()}
-    }
-
     val coroutineScope = rememberCoroutineScope()
 
-    var currentTrack by remember {
-        mutableStateOf<MediaStoreAudio?>(null)
+    var audioFiles: List<MediaStoreAudio> by remember {
+        mutableStateOf(emptyList<MediaStoreAudio>())
     }
 
-    var trackCount by remember {
+    var currentTrackIndex: Int by remember {
         mutableIntStateOf(0)
     }
+
+    val currentTrack = audioFiles.getOrNull(currentTrackIndex)
+
+    val trackCount = audioFiles.size
 
     var isLoading by remember {
         mutableStateOf(false)
@@ -71,17 +75,63 @@ fun PlayerScreen(
     var isPlaying by remember {
         mutableStateOf(false)
     }
+
     var isShuffleEnabled by remember {
         mutableStateOf(false)
     }
+
     var isFavorite by remember {
         mutableStateOf(false)
     }
+
     var isRepeatEnabled by remember {
         mutableStateOf(false)
     }
+
     var positionMs by remember {
         mutableLongStateOf(0L)
+    }
+
+    var hasEnded by remember {
+        mutableStateOf(false)
+    }
+
+    DisposableEffect(audioPlayer) {
+        audioPlayer.onPlayingChanged = { playing -> isPlaying = playing }
+        audioPlayer.onTrackChanged = { index ->
+            currentTrackIndex = index
+            hasEnded = false
+            positionMs = 0L
+        }
+        audioPlayer.onPlaybackEnded = {
+            hasEnded = true
+            isPlaying = false
+        }
+        audioPlayer.onPlaybackError = { errorMessage ->
+            isPlaying = false
+            Toast.makeText(
+                context,
+                "Ошибка воспроизведения $errorMessage",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        onDispose {
+            audioPlayer.onPlaybackError = null
+            audioPlayer.onPlaybackEnded = null
+            audioPlayer.onTrackChanged = null
+            audioPlayer.onPlayingChanged = null
+            audioPlayer.release()
+        }
+    }
+
+    LaunchedEffect(audioPlayer, isPlaying, currentTrackIndex) {
+        positionMs = audioPlayer.getCurrentPosition()
+        if (isPlaying) {
+            while (isActive) {
+                delay(250L.milliseconds)
+                positionMs = audioPlayer.getCurrentPosition()
+            }
+        }
     }
 
     fun loadAudioFiles() {
@@ -90,33 +140,31 @@ fun PlayerScreen(
         var text = ""
         coroutineScope.launch {
             try {
-                audioDataSource.getAudioFiles().let {
-                    trackCount = it.size
-                    currentTrack = it.firstOrNull()
-                }
-                currentTrack?.let { track ->
-                    audioPlayer.setTrack(track.uri)
-                    isPlaying = false
-                    positionMs = 0L
-                    text = "Найдено $trackCount треков"
-                } ?: run {
-                    audioPlayer.pause()
-                    positionMs = 0L
-                    isPlaying = false
-                    text = "Музыка не найдена"
+                audioFiles = audioDataSource.getAudioFiles()
+                currentTrackIndex = 0
+                positionMs = 0L
+                audioPlayer.setPlaylist(audioFiles.map { it.uri })
+                hasEnded = false
+                text = when {
+                    audioFiles.isEmpty() -> {
+                        "Музыка не найдена"
+                    }
+
+                    else -> {
+                        "Найдено ${audioFiles.size} track"
+                    }
                 }
             } catch (e: SecurityException) {
                 text = "Нет доступа к музыкальным файлам"
             } finally {
                 isLoading = false
-                Toast.makeText(
-                    context,
-                    text,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
+            Toast.makeText(
+                context,
+                text,
+                Toast.LENGTH_SHORT
+            ).show()
         }
-
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -132,7 +180,6 @@ fun PlayerScreen(
                 ).show()
             }
         }
-
     }
 
     val activeAmplitudes = listOf(
@@ -179,7 +226,7 @@ fun PlayerScreen(
             artist = currentTrack?.artist ?: "Неизвестный исполнитель",
             audioFormat = currentTrack?.mimeType ?: "",
             trackNumber = if (currentTrack != null) {
-                1
+                currentTrackIndex + 1
             } else {
                 0
             },
@@ -191,7 +238,13 @@ fun PlayerScreen(
         PlaybackProgressBar(
             positionMs = positionMs,
             durationMs = currentTrack?.durationMs ?: 0L,
-            onSeek = { newPositionMs -> positionMs = newPositionMs },
+            onSeek = { newPositionMs ->
+                audioPlayer.seekTo(newPositionMs)
+                positionMs = newPositionMs
+                if (newPositionMs < audioPlayer.getDuration()) {
+                    hasEnded = false
+                }
+            },
         )
         SecondaryControls(
             isShuffleEnabled = isShuffleEnabled,
@@ -206,9 +259,9 @@ fun PlayerScreen(
 
         PlaybackControls(
             isPlaying = isPlaying,
-            onPreviousClick = {},
+            onPreviousClick = { audioPlayer.previous() },
             onPlayPauseClick = {
-                when{
+                when {
                     currentTrack == null -> {
                         Toast.makeText(
                             context,
@@ -216,17 +269,24 @@ fun PlayerScreen(
                             Toast.LENGTH_SHORT
                         ).show()
                     }
+
+                    hasEnded -> {
+                        audioPlayer.restartPlaylist()
+                        hasEnded = false
+                    }
+
                     isPlaying -> {
                         audioPlayer.pause()
-                        isPlaying = false
+
                     }
+
                     else -> {
                         audioPlayer.play()
-                        isPlaying = true
+
                     }
                 }
             },
-            onNextClick = {},
+            onNextClick = { audioPlayer.next() },
             modifier = Modifier.weight(1.5f)
         )
     }
