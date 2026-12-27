@@ -15,18 +15,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.razor.player.ui.screens.player.PlayerScreen
 import com.razor.player.ui.theme.PlayerTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.razor.player.ui.screens.player.PlayerViewModel
+import com.razor.player.ui.screens.player.createPlayerViewModelFactory
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val context = LocalContext.current
+            val factory = remember(context) {
+                createPlayerViewModelFactory(context)
+            }
+            val playerViewModel: PlayerViewModel = viewModel(factory = factory)
             PlayerTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = MaterialTheme.colorScheme.background
                 ) { innerPadding ->
+
                     PlayerScreen(
+                        viewModel = playerViewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
